@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>危険牌道場 — 何を切る?</title>
+<style>
+  :root{
+    --felt:#17452f;
+    --felt-deep:#0e3322;
+    --felt-line:#225c3f;
+    --ivory:#f7f2e2;
+    --ivory-edge:#d9d0b6;
+    --tile-back:#2a7a52;
+    --ink:#2b2620;
+    --man-red:#b3382c;
+    --pin-blue:#21558f;
+    --sou-green:#1e6b3c;
+    --riichi-red:#e0392f;
+    --gold:#d9b25c;
+    --safe:#3fae6a;
+    --warn:#e0a23a;
+    --danger:#d8453a;
+    --panel:#103a27;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
+    background:
+      radial-gradient(ellipse 120% 80% at 50% -10%, #1d5a3c 0%, var(--felt) 45%, var(--felt-deep) 100%);
+    color:var(--ivory);
+    min-height:100%;
+    padding:14px 12px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+  h1{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    font-size:1.45rem;letter-spacing:.18em;font-weight:600;color:var(--ivory);
+  }
+  h1 .accent{color:var(--gold)}
+  .stats{font-size:.72rem;text-align:right;color:#cfe4d4;line-height:1.5}
+  .stats b{color:var(--gold);font-size:.95rem;font-family:"Hiragino Mincho ProN",serif}
+  .situation{
+    font-size:.78rem;color:#a8cbb4;margin-bottom:12px;letter-spacing:.06em;
+    border-bottom:1px solid var(--felt-line);padding-bottom:8px;
+  }
+  .situation b{color:var(--ivory)}
+
+  /* ---------- rivers ---------- */
+  .rivers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  @media(max-width:560px){.rivers{grid-template-columns:1fr}}
+  .river-panel{
+    background:var(--panel);
+    border:1px solid var(--felt-line);
+    border-radius:10px;padding:8px 9px 9px;
+    position:relative;
+  }
+  .river-panel.riichi{border-color:var(--riichi-red);box-shadow:0 0 0 1px var(--riichi-red), 0 0 18px rgba(224,57,47,.25)}
+  .river-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;letter-spacing:.1em;color:#bcd9c6}
+  .river-head .seat{font-family:"Hiragino Mincho ProN",serif;font-size:.92rem;color:var(--ivory)}
+  .riichi-badge{
+    background:var(--riichi-red);color:#fff;font-weight:700;font-size:.68rem;
+    padding:2px 8px;border-radius:3px;letter-spacing:.2em;
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .tenbo{
+    margin-left:auto;display:inline-block;width:46px;height:7px;border-radius:4px;
+    background:linear-gradient(#fff,#e8e8e8);position:relative;box-shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+  .tenbo::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;
+    border-radius:50%;background:var(--riichi-red)}
+  .river{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+
+  /* ---------- tiles ---------- */
+  .tile{
+    background:linear-gradient(165deg,#fffdf4 0%,var(--ivory) 55%,#ece4cc 100%);
+    border:1px solid var(--ivory-edge);
+    border-bottom:3px solid #c9bd9d;
+    border-radius:4px;
+    color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    user-select:none;line-height:1;
+    aspect-ratio:3/4.1;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    position:relative;
+  }
+  .tile .num{font-weight:700}
+  .tile .suit{font-weight:600}
+  .tile.man .num,.tile.man .suit{color:var(--man-red)}
+  .tile.pin .num{color:var(--ink)} .tile.pin .suit{color:var(--pin-blue)}
+  .tile.sou .num{color:var(--ink)} .tile.sou .suit{color:var(--sou-green)}
+  .tile.hon .suit{color:var(--ink)}
+  .tile.hon.hatsu .suit{color:var(--sou-green)}
+  .tile.hon.chun .suit{color:var(--man-red)}
+  .tile.hon.haku .suit{color:#9aa0a8;font-size:.8em;letter-spacing:0}
+
+  .river .tile{font-size:.72rem}
+  .river .tile .num{font-size:.78rem}
+  .river .tile .suit{font-size:.6rem;margin-top:1px}
+  .river .tile.sideways{transform:rotate(-90deg) scale(.92);box-shadow:0 0 0 2px var(--riichi-red)}
+  .river .tile.passed::after{
+    content:"";position:absolute;inset:0;border-radius:3px;
+    background:rgba(63,174,106,.16);
+  }
+
+  /* ---------- hand ---------- */
+  .hand-label{
+    font-size:.78rem;letter-spacing:.14em;color:#bcd9c6;margin:2px 0 8px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .hand-label::after{content:"";flex:1;height:1px;background:var(--felt-line)}
+  .hand{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+  @media(min-width:561px){.hand{grid-template-columns:repeat(14,1fr);gap:4px}}
+  .hand-slot{display:flex;flex-direction:column;gap:3px}
+  .hand .tile{
+    width:100%;cursor:pointer;font-size:1rem;
+    transition:transform .12s ease, box-shadow .12s ease;
+    box-shadow:0 2px 4px rgba(0,0,0,.35);
+  }
+  .hand .tile .num{font-size:1.15rem}
+  .hand .tile .suit{font-size:.78rem;margin-top:2px}
+  .hand .tile:not(.locked):hover{transform:translateY(-5px);box-shadow:0 6px 10px rgba(0,0,0,.4)}
+  .hand .tile:not(.locked):active{transform:translateY(-2px)}
+  .hand .tile.locked{cursor:default}
+  .hand .tile.picked{outline:2px solid var(--gold);transform:translateY(-6px)}
+  .hand .tile.dimmed{opacity:.55}
+  .hand .tile.was-best{outline:2px solid var(--safe)}
+  .hand .tile.hit{outline:2px solid var(--danger)}
+
+  .meter{height:34px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;
+    opacity:0;transition:opacity .4s ease}
+  .meter.show{opacity:1}
+  .meter .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+  .meter .fill{height:100%;width:0;border-radius:3px;transition:width .7s cubic-bezier(.2,.8,.3,1)}
+  .meter .pct{font-size:.6rem;text-align:center;color:#cfe4d4;font-variant-numeric:tabular-nums}
+
+  /* ---------- result ---------- */
+  .result{
+    margin-top:14px;border-radius:12px;padding:14px 14px 16px;
+    border:1px solid var(--felt-line);background:var(--panel);
+    display:none;
+  }
+  .result.show{display:block;animation:rise .35s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .verdict{
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:1.5rem;letter-spacing:.2em;font-weight:700;margin-bottom:4px;
+  }
+  .verdict.safe{color:var(--safe)}
+  .verdict.ron{color:#ff6b5e;animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  .verdict-sub{font-size:.82rem;color:#cfe4d4;margin-bottom:12px;line-height:1.7}
+  .verdict-sub .tag{
+    display:inline-block;background:rgba(217,178,92,.15);color:var(--gold);
+    border:1px solid rgba(217,178,92,.4);border-radius:3px;
+    font-size:.7rem;padding:1px 7px;margin-right:5px;letter-spacing:.08em;
+  }
+  .reveal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .reveal .lab{font-size:.74rem;color:#a8cbb4;letter-spacing:.1em}
+  .reveal .tiles{display:flex;gap:4px}
+  .reveal .tile{width:34px;font-size:.85rem}
+  .reveal .tile .num{font-size:1rem}.reveal .tile .suit{font-size:.66rem;margin-top:1px}
+  .wait-type{font-size:.72rem;color:var(--gold);border:1px solid rgba(217,178,92,.4);border-radius:3px;padding:1px 7px}
+  .grade{font-size:.8rem;line-height:1.8;color:#e7f1ea;margin-bottom:14px}
+  .grade b{color:var(--gold)}
+  .next-btn{
+    display:block;width:100%;padding:13px;border:none;border-radius:8px;cursor:pointer;
+    font-size:1rem;font-weight:700;letter-spacing:.25em;
+    font-family:"Hiragino Mincho ProN",serif;
+    background:linear-gradient(170deg,#e7c87b,var(--gold));color:#3a2e12;
+    box-shadow:0 3px 0 #a8853c;
+    transition:transform .1s;
+  }
+  .next-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8853c}
+
+  .legend{margin-top:18px;font-size:.68rem;color:#8fb59c;line-height:1.9}
+  .legend b{color:#cfe4d4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>危険牌<span class="accent">道場</span></h1>
+    <div class="stats">
+      連続回避 <b id="streak">0</b><br>
+      <span id="record">回避 0 ・ 放銃 0</span>
+    </div>
+  </header>
+  <div class="situation">
+    四人麻雀・<b>13巡目</b>・あなたのツモ番 ── <b id="riichiWho">対面</b>がリーチ。<b>いちばん安全だと思う牌</b>をタップして切ってください。
+  </div>
+
+  <div class="rivers" id="rivers"></div>
+
+  <div class="hand-label">あなたの手牌（14枚）</div>
+  <div class="hand" id="hand"></div>
+
+  <div class="result" id="result">
+    <div class="verdict" id="verdict"></div>
+    <div class="verdict-sub" id="verdictSub"></div>
+    <div class="reveal">
+      <span class="lab">リーチ者の待ち</span>
+      <span class="tiles" id="waitTiles"></span>
+      <span class="wait-type" id="waitType"></span>
+    </div>
+    <div class="grade" id="grade"></div>
+    <button class="next-btn" id="nextBtn">次の局へ</button>
+  </div>
+
+  <div class="legend">
+    <b>危険度の読み方</b> ── 現物（リーチ者が捨てた牌・リーチ後に通った牌）は 0%。スジ・字牌・壁（ワンチャンス）で危険度が下がり、無スジの中張牌（4〜6）がもっとも危険です。判定後、各牌の下に危険度バーが表示されます。
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== 牌の定義: 0-8 萬 1-9, 9-17 筒, 18-26 索, 27-33 字(東南西北白發中) ===== */
+const HONOR_CHARS = ["東","南","西","北","白","發","中"];
+const SUIT_NAME = ["man","pin","sou"];
+const SUIT_CHAR = ["萬","筒","索"];
+
+function suitOf(t){ return t < 27 ? Math.floor(t/9) : 3; }
+function numOf(t){ return t < 27 ? (t%9)+1 : 0; }
+function tileId(suit,num){ return suit*9 + (num-1); }
+function tileLabel(t){
+  if(t>=27) return HONOR_CHARS[t-27];
+  return numOf(t) + SUIT_CHAR[suitOf(t)];
+}
+function tileHTML(t, extraCls=""){
+  let cls, inner;
+  if(t>=27){
+    const c = t===32?"hatsu":t===33?"chun":t===31?"haku":"";
+    cls = "hon "+c;
+    inner = `<span class="suit">${HONOR_CHARS[t-27]}</span>`;
+  }else{
+    cls = SUIT_NAME[suitOf(t)];
+    inner = `<span class="num">${numOf(t)}</span><span class="suit">${SUIT_CHAR[suitOf(t)]}</span>`;
+  }
+  return `<div class="tile ${cls} ${extraCls}" data-tile="${t}">${inner}</div>`;
+}
+
+/* ===== 局の生成 ===== */
+const SEATS = ["下家","対面","上家"];
+let G = null;           // 現在の局
+let stats = {safe:0, ron:0, streak:0};
+
+function rnd(n){ return Math.floor(Math.random()*n); }
+function pickWeighted(items){ // [{v,w}]
+  let total = items.reduce((s,i)=>s+i.w,0), r = Math.random()*total;
+  for(const i of items){ if((r-=i.w)<0) return i.v; }
+  return items[items.length-1].v;
+}
+
+function genWait(pool){
+  // 待ちの形を決める（リャンメン50% / カンチャン20% / シャンポン15% / タンキ10% / ペンチャン5%）
+  for(let attempt=0; attempt<60; attempt++){
+    const type = pickWeighted([
+      {v:"両面",w:50},{v:"カンチャン",w:20},{v:"シャンポン",w:15},{v:"単騎",w:10},{v:"ペンチャン",w:5}
+    ]);
+    const s = rnd(3);
+    let waits=[], holds=[];
+    if(type==="両面"){
+      const a = 2 + rnd(6);                 // 23〜78
+      holds = [tileId(s,a), tileId(s,a+1)];
+      waits = [tileId(s,a-1), tileId(s,a+2)];
+    }else if(type==="カンチャン"){
+      const a = 1 + rnd(7);                 // 1_3〜7_9
+      holds = [tileId(s,a), tileId(s,a+2)];
+      waits = [tileId(s,a+1)];
+    }else if(type==="ペンチャン"){
+      if(rnd(2)===0){ holds=[tileId(s,1),tileId(s,2)]; waits=[tileId(s,3)]; }
+      else{ holds=[tileId(s,8),tileId(s,9)]; waits=[tileId(s,7)]; }
+    }else if(type==="単騎"){
+      const t = rnd(34);
+      holds=[t]; waits=[t];
+    }else{ // シャンポン
+      const t1 = rnd(34); let t2 = rnd(34);
+      if(t2===t1) t2=(t2+7)%34;
+      holds=[t1,t1,t2,t2]; waits=[t1,t2];
+    }
+    // pool から手の内の牌を確保できるか
+    const need = {};
+    holds.forEach(t=>need[t]=(need[t]||0)+1);
+    if(Object.entries(need).every(([t,c])=>pool[t]>=c)){
+      Object.entries(need).forEach(([t,c])=>pool[t]-=c);
+      return {type, waits, holds};
+    }
+  }
+  // フォールバック: 単騎
+  const t = pool.findIndex(c=>c>0);
+  pool[t]--;
+  return {type:"単騎", waits:[t], holds:[t]};
+}
+
+// 捨て牌らしさ（序盤は字牌・端牌から切られやすい）
+function earlyScore(t){
+  if(t>=27) return 0 + Math.random()*3;
+  const n = numOf(t);
+  const center = Math.min(n-1, 9-n);   // 0(端)〜4(5)
+  return center*2 + Math.random()*4;
+}
+
+function drawFrom(pool, exclude){
+  // exclude: Set of tile ids
+  const cand = [];
+  for(let t=0;t<34;t++){
+    if(pool[t]>0 && !exclude.has(t)) for(let k=0;k<pool[t];k++) cand.push(t);
+  }
+  if(!cand.length) return -1;
+  const t = cand[rnd(cand.length)];
+  pool[t]--;
+  return t;
+}
+
+function genRound(){
+  const pool = new Array(34).fill(4);
+  const riichiSeat = rnd(3);
+  const wait = genWait(pool);
+  const waitSet = new Set(wait.waits);
+  const riichiIdx = 5 + rnd(4);   // 0-based: 6〜9巡目にリーチ
+  const RIVER_LEN = 12;
+
+  // リーチ者の河（フリテン回避: 待ち牌は捨てない）
+  const riichiRiver = [];
+  for(let i=0;i<RIVER_LEN;i++){
+    riichiRiver.push(drawFrom(pool, waitSet));
+  }
+  // 序盤らしい並びに（リーチ宣言以降はランダムのまま）
+  const pre = riichiRiver.slice(0, riichiIdx+1).sort((a,b)=>earlyScore(a)-earlyScore(b));
+  riichiRiver.splice(0, riichiIdx+1, ...pre);
+
+  // 他家2人の河（リーチ後の捨て牌は通った牌＝待ち牌を含まない）
+  const others = [[],[]];
+  for(const rv of others){
+    for(let i=0;i<RIVER_LEN;i++){
+      const ex = (i>riichiIdx) ? waitSet : new Set();
+      rv.push(drawFrom(pool, ex));
+    }
+    const p = rv.slice(0, riichiIdx+1).sort((a,b)=>earlyScore(a)-earlyScore(b));
+    rv.splice(0, riichiIdx+1, ...p);
+  }
+
+  // 自分の手牌14枚（現物を最低1枚保証）
+  const hand = [];
+  const genbutsuCand = riichiRiver.filter(t=>pool[t]>0);
+  if(genbutsuCand.length){
+    const g = genbutsuCand[rnd(genbutsuCand.length)];
+    pool[g]--; hand.push(g);
+  }
+  while(hand.length<14){
+    const t = drawFrom(pool, new Set());
+    if(t<0) break;
+    hand.push(t);
+  }
+  hand.sort((a,b)=>a-b);
+
+  // 河の配置（席順に格納: index 0=下家,1=対面,2=上家）
+  const rivers = [null,null,null];
+  rivers[riichiSeat] = riichiRiver;
+  let oi=0;
+  for(let s=0;s<3;s++) if(s!==riichiSeat) rivers[s]=others[oi++];
+
+  return {pool, riichiSeat, wait, waitSet, riichiIdx, rivers, hand};
+}
+
+/* ===== 危険度計算 ===== */
+function buildVisibility(g){
+  // プレイヤーから見える枚数（全員の河 + 自分の手牌）
+  const vis = new Array(34).fill(0);
+  g.rivers.flat().forEach(t=>vis[t]++);
+  g.hand.forEach(t=>vis[t]++);
+  return vis;
+}
+function genbutsuSet(g){
+  // 現物: リーチ者の河すべて + リーチ後に他家が捨てて通った牌
+  const s = new Set(g.rivers[g.riichiSeat]);
+  for(let seat=0;seat<3;seat++){
+    if(seat===g.riichiSeat) continue;
+    g.rivers[seat].forEach((t,i)=>{ if(i>g.riichiIdx) s.add(t); });
+  }
+  return s;
+}
+
+function dangerOf(t, g, vis, genb){
+  if(genb.has(t)) return {pct:0, tags:["現物"], score:0};
+  const unseen = x => Math.max(0, 4 - vis[x]); // 自分視点で見えていない枚数
+
+  if(t>=27){
+    const r = unseen(t) ; // 手牌に含む分は vis 済み
+    const tags = [`字牌・場に${vis[t]- g.hand.filter(h=>h===t).length}枚見え`];
+    if(r===0) return {pct:0, tags:["字牌・残り0枚で安全"], score:0};
+    const pct = [0,3,6,10][Math.min(r,3)];
+    return {pct, tags, score:pct};
+  }
+
+  const s = suitOf(t), n = numOf(t);
+  const inSuit = m => (m>=1 && m<=9);
+  const live = m => inSuit(m) ? unseen(tileId(s,m)) : 0;
+  const kabeF = u => u<=0 ? 0 : (u===1 ? 0.35 : 1); // 壁係数（ノーチャンス/ワンチャンス）
+  const isGen = m => inSuit(m) && genb.has(tileId(s,m));
+
+  let score = 0;
+  const tags = [];
+  let ryanmenAlive = 0, ryanmenBlockedBySuji = 0, oneChance = false;
+
+  // 下からの両面（n+1, n+2 を持ち n / n+3 待ち）
+  if(inSuit(n+2)){
+    if(isGen(n+3)){ ryanmenBlockedBySuji++; }
+    else{
+      const f = kabeF(live(n+1)) * kabeF(live(n+2));
+      if(f>0 && f<1) oneChance = true;
+      if(f>0) ryanmenAlive++;
+      score += 5.2 * f;
+    }
+  }
+  // 上からの両面（n-2, n-1 を持ち n-3 / n 待ち）
+  if(inSuit(n-2)){
+    if(isGen(n-3)){ ryanmenBlockedBySuji++; }
+    else{
+      const f = kabeF(live(n-1)) * kabeF(live(n-2));
+      if(f>0 && f<1) oneChance = true;
+      if(f>0) ryanmenAlive++;
+      score += 5.2 * f;
+    }
+  }
+  // カンチャン
+  if(inSuit(n-1) && inSuit(n+1)){
+    score += 1.6 * kabeF(live(n-1)) * kabeF(live(n+1));
+  }
+  // ペンチャン（3 と 7 のみ）
+  if(n===3) score += 1.2 * kabeF(live(1)) * kabeF(live(2));
+  if(n===7) score += 1.2 * kabeF(live(8)) * kabeF(live(9));
+  // 単騎・シャンポン
+  score += 0.8 * unseen(t);
+
+  // タグ生成
+  const possibleRyanmen = (inSuit(n+2)?1:0) + (inSuit(n-2)?1:0);
+  if(ryanmenAlive===0 && possibleRyanmen>0){
+    if(ryanmenBlockedBySuji===possibleRyanmen) tags.push(n>=4&&n<=6?"中スジ":"スジ");
+    else tags.push("両面では当たらない形");
+  }else if(ryanmenBlockedBySuji>0){
+    tags.push("片スジ");
+  }else{
+    tags.push("無スジ");
+  }
+  if(oneChance) tags.push("ワンチャンス");
+  if([1,9].includes(n)) tags.push("端牌");
+  else if([2,8].includes(n)) tags.push("2・8");
+
+  const pct = Math.min(28, Math.round(score * 1.15));
+  return {pct: Math.max(pct, score>0?1:0), tags, score};
+}
+
+/* ===== 描画 ===== */
+const $rivers = document.getElementById("rivers");
+const $hand = document.getElementById("hand");
+const $result = document.getElementById("result");
+const $verdict = document.getElementById("verdict");
+const $verdictSub = document.getElementById("verdictSub");
+const $waitTiles = document.getElementById("waitTiles");
+const $waitType = document.getElementById("waitType");
+const $grade = document.getElementById("grade");
+const $streak = document.getElementById("streak");
+const $record = document.getElementById("record");
+const $riichiWho = document.getElementById("riichiWho");
+
+let dangers = [];   // 手牌14枚分の評価
+let resolved = false;
+
+function renderRound(){
+  G = genRound();
+  resolved = false;
+  const vis = buildVisibility(G);
+  const genb = genbutsuSet(G);
+  dangers = G.hand.map(t=>dangerOf(t,G,vis,genb));
+
+  $riichiWho.textContent = SEATS[G.riichiSeat];
+
+  // 河
+  $rivers.innerHTML = G.rivers.map((rv,seat)=>{
+    const isR = seat===G.riichiSeat;
+    const tiles = rv.map((t,i)=>{
+      let cls = "";
+      if(isR && i===G.riichiIdx) cls="sideways";
+      if(!isR && i>G.riichiIdx) cls="passed";
+      return tileHTML(t,cls);
+    }).join("");
+    return `<div class="river-panel ${isR?"riichi":""}">
+      <div class="river-head">
+        <span class="seat">${SEATS[seat]}</span>
+        ${isR?'<span class="riichi-badge">リーチ</span><span class="tenbo" title="千点棒"></span>':""}
+      </div>
+      <div class="river">${tiles}</div>
+    </div>`;
+  }).join("");
+
+  // 手牌
+  $hand.innerHTML = G.hand.map((t,i)=>`
+    <div class="hand-slot">
+      ${tileHTML(t)}
+      <div class="meter" id="m${i}">
+        <div class="bar"><div class="fill" id="f${i}"></div></div>
+        <div class="pct" id="p${i}"></div>
+      </div>
+    </div>`).join("");
+
+  $hand.querySelectorAll(".tile").forEach((el,i)=>{
+    el.addEventListener("click", ()=>choose(i, el));
+  });
+
+  $result.classList.remove("show");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function dangerColor(p){
+  if(p===0) return "var(--safe)";
+  if(p<=5) return "#7cc98f";
+  if(p<=10) return "var(--warn)";
+  if(p<=16) return "#e0703a";
+  return "var(--danger)";
+}
+
+function choose(idx, el){
+  if(resolved) return;
+  resolved = true;
+
+  const tile = G.hand[idx];
+  const d = dangers[idx];
+  const isRon = G.waitSet.has(tile);
+  const minPct = Math.min(...dangers.map(x=>x.pct));
+  const isBest = d.pct===minPct;
+
+  // 牌の状態
+  $hand.querySelectorAll(".tile").forEach((t,i)=>{
+    t.classList.add("locked");
+    if(i===idx) t.classList.add("picked", isRon?"hit":"x");
+    else t.classList.add("dimmed");
+    if(dangers[i].pct===minPct && i!==idx) t.classList.add("was-best");
+  });
+
+  // 危険度バー
+  dangers.forEach((dg,i)=>{
+    const m = document.getElementById("m"+i);
+    m.classList.add("show");
+    const f = document.getElementById("f"+i);
+    f.style.background = dangerColor(dg.pct);
+    document.getElementById("p"+i).textContent = dg.pct+"%";
+    requestAnimationFrame(()=>{ f.style.width = Math.min(100, dg.pct*3.6)+"%"; });
+  });
+
+  // 成績
+  if(isRon){ stats.ron++; stats.streak=0; }
+  else{ stats.safe++; stats.streak++; }
+  $streak.textContent = stats.streak;
+  $record.textContent = `回避 ${stats.safe} ・ 放銃 ${stats.ron}`;
+
+  // 結果パネル
+  const score = [3900,5200,8000,8000,12000][rnd(5)];
+  $verdict.className = "verdict " + (isRon?"ron":"safe");
+  $verdict.textContent = isRon ? `ロン！ ${score.toLocaleString()}点` : "通った！";
+  const tagHTML = d.tags.map(t=>`<span class="tag">${t}</span>`).join("");
+  $verdictSub.innerHTML =
+    `あなたの選択: <b>${tileLabel(tile)}</b>（危険度 ${d.pct}%） ${tagHTML}`;
+
+  $waitTiles.innerHTML = [...new Set(G.wait.waits)].map(t=>tileHTML(t)).join("");
+  $waitType.textContent = G.wait.type + "待ち";
+
+  let g;
+  if(isRon){
+    g = isBest
+      ? `選択は理論上ベスト（最小危険度）でしたが、今回は不運にも待ちに刺さりました。<b>確率的には正しい押し引き</b>です。`
+      : `より安全な牌（危険度 ${minPct}%・緑枠の牌）がありました。現物・スジ・字牌から順に探す癖をつけましょう。`;
+  }else{
+    g = isBest
+      ? `<b>お見事！</b> 14枚の中で最も危険度の低い牌を選べました。`
+      : `通りましたが、最小危険度は ${minPct}%（緑枠の牌）。結果オーライに注意して、次はさらに安全な選択を。`;
+  }
+  $grade.innerHTML = g;
+
+  $result.classList.add("show");
+  $result.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+document.getElementById("nextBtn").addEventListener("click", renderRound);
+renderRound();
+</script>
+</body>
+</html>
