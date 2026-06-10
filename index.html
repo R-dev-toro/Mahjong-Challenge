@@ -11,7 +11,6 @@
     --felt-line:#225c3f;
     --ivory:#f7f2e2;
     --ivory-edge:#d9d0b6;
-    --tile-back:#2a7a52;
     --ink:#2b2620;
     --man-red:#b3382c;
     --pin-blue:#21558f;
@@ -36,7 +35,7 @@
   .wrap{max-width:760px;margin:0 auto}
 
   /* ---------- header ---------- */
-  header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
   h1{
     font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
     font-size:1.45rem;letter-spacing:.18em;font-weight:600;color:var(--ivory);
@@ -44,9 +43,23 @@
   h1 .accent{color:var(--gold)}
   .stats{font-size:.72rem;text-align:right;color:#cfe4d4;line-height:1.5}
   .stats b{color:var(--gold);font-size:.95rem;font-family:"Hiragino Mincho ProN",serif}
+
+  .mode{
+    display:flex;align-items:center;gap:8px;margin-bottom:8px;
+    font-size:.76rem;color:#a8cbb4;letter-spacing:.06em;
+  }
+  .mode .seg{display:flex;border:1px solid var(--felt-line);border-radius:7px;overflow:hidden}
+  .mode button{
+    background:transparent;color:#a8cbb4;border:none;cursor:pointer;
+    font-size:.78rem;padding:6px 14px;font-weight:600;letter-spacing:.08em;
+    font-family:inherit;
+  }
+  .mode button + button{border-left:1px solid var(--felt-line)}
+  .mode button.on{background:var(--riichi-red);color:#fff}
+
   .situation{
-    font-size:.78rem;color:#a8cbb4;margin-bottom:12px;letter-spacing:.06em;
-    border-bottom:1px solid var(--felt-line);padding-bottom:8px;
+    font-size:.78rem;color:#a8cbb4;margin-bottom:12px;letter-spacing:.04em;
+    border-bottom:1px solid var(--felt-line);padding-bottom:8px;line-height:1.7;
   }
   .situation b{color:var(--ivory)}
 
@@ -57,7 +70,6 @@
     background:var(--panel);
     border:1px solid var(--felt-line);
     border-radius:10px;padding:8px 9px 9px;
-    position:relative;
   }
   .river-panel.riichi{border-color:var(--riichi-red);box-shadow:0 0 0 1px var(--riichi-red), 0 0 18px rgba(224,57,47,.25)}
   .river-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;letter-spacing:.1em;color:#bcd9c6}
@@ -82,26 +94,11 @@
     border:1px solid var(--ivory-edge);
     border-bottom:3px solid #c9bd9d;
     border-radius:4px;
-    color:var(--ink);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    user-select:none;line-height:1;
-    aspect-ratio:3/4.1;
-    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    user-select:none;
     position:relative;
+    overflow:hidden;
   }
-  .tile .num{font-weight:700}
-  .tile .suit{font-weight:600}
-  .tile.man .num,.tile.man .suit{color:var(--man-red)}
-  .tile.pin .num{color:var(--ink)} .tile.pin .suit{color:var(--pin-blue)}
-  .tile.sou .num{color:var(--ink)} .tile.sou .suit{color:var(--sou-green)}
-  .tile.hon .suit{color:var(--ink)}
-  .tile.hon.hatsu .suit{color:var(--sou-green)}
-  .tile.hon.chun .suit{color:var(--man-red)}
-  .tile.hon.haku .suit{color:#9aa0a8;font-size:.8em;letter-spacing:0}
-
-  .river .tile{font-size:.72rem}
-  .river .tile .num{font-size:.78rem}
-  .river .tile .suit{font-size:.6rem;margin-top:1px}
+  .tile svg{display:block;width:100%;height:auto}
   .river .tile.sideways{transform:rotate(-90deg) scale(.92);box-shadow:0 0 0 2px var(--riichi-red)}
   .river .tile.passed::after{
     content:"";position:absolute;inset:0;border-radius:3px;
@@ -118,12 +115,10 @@
   @media(min-width:561px){.hand{grid-template-columns:repeat(14,1fr);gap:4px}}
   .hand-slot{display:flex;flex-direction:column;gap:3px}
   .hand .tile{
-    width:100%;cursor:pointer;font-size:1rem;
+    width:100%;cursor:pointer;
     transition:transform .12s ease, box-shadow .12s ease;
     box-shadow:0 2px 4px rgba(0,0,0,.35);
   }
-  .hand .tile .num{font-size:1.15rem}
-  .hand .tile .suit{font-size:.78rem;margin-top:2px}
   .hand .tile:not(.locked):hover{transform:translateY(-5px);box-shadow:0 6px 10px rgba(0,0,0,.4)}
   .hand .tile:not(.locked):active{transform:translateY(-2px)}
   .hand .tile.locked{cursor:default}
@@ -154,19 +149,21 @@
   .verdict.safe{color:var(--safe)}
   .verdict.ron{color:#ff6b5e;animation:shake .4s ease}
   @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-  .verdict-sub{font-size:.82rem;color:#cfe4d4;margin-bottom:12px;line-height:1.7}
+  .verdict-sub{font-size:.82rem;color:#cfe4d4;margin-bottom:12px;line-height:2}
   .verdict-sub .tag{
     display:inline-block;background:rgba(217,178,92,.15);color:var(--gold);
     border:1px solid rgba(217,178,92,.4);border-radius:3px;
-    font-size:.7rem;padding:1px 7px;margin-right:5px;letter-spacing:.08em;
+    font-size:.7rem;padding:1px 7px;margin-right:5px;letter-spacing:.06em;
   }
-  .reveal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .reveal .lab{font-size:.74rem;color:#a8cbb4;letter-spacing:.1em}
-  .reveal .tiles{display:flex;gap:4px}
-  .reveal .tile{width:34px;font-size:.85rem}
-  .reveal .tile .num{font-size:1rem}.reveal .tile .suit{font-size:.66rem;margin-top:1px}
+  .reveal-block{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .reveal-block .lab{
+    font-size:.74rem;color:#a8cbb4;letter-spacing:.1em;min-width:8.5em;
+    font-family:"Hiragino Mincho ProN",serif;
+  }
+  .reveal-block .tiles{display:flex;gap:4px}
+  .reveal-block .tile{width:32px}
   .wait-type{font-size:.72rem;color:var(--gold);border:1px solid rgba(217,178,92,.4);border-radius:3px;padding:1px 7px}
-  .grade{font-size:.8rem;line-height:1.8;color:#e7f1ea;margin-bottom:14px}
+  .grade{font-size:.8rem;line-height:1.8;color:#e7f1ea;margin:10px 0 14px}
   .grade b{color:var(--gold)}
   .next-btn{
     display:block;width:100%;padding:13px;border:none;border-radius:8px;cursor:pointer;
@@ -191,9 +188,17 @@
       <span id="record">回避 0 ・ 放銃 0</span>
     </div>
   </header>
-  <div class="situation">
-    四人麻雀・<b>13巡目</b>・あなたのツモ番 ── <b id="riichiWho">対面</b>がリーチ。<b>いちばん安全だと思う牌</b>をタップして切ってください。
+
+  <div class="mode">
+    リーチ人数
+    <div class="seg" id="modeSeg">
+      <button data-n="1" class="on">1人</button>
+      <button data-n="2">2人</button>
+      <button data-n="3">3人</button>
+    </div>
   </div>
+
+  <div class="situation" id="situation"></div>
 
   <div class="rivers" id="rivers"></div>
 
@@ -203,26 +208,26 @@
   <div class="result" id="result">
     <div class="verdict" id="verdict"></div>
     <div class="verdict-sub" id="verdictSub"></div>
-    <div class="reveal">
-      <span class="lab">リーチ者の待ち</span>
-      <span class="tiles" id="waitTiles"></span>
-      <span class="wait-type" id="waitType"></span>
-    </div>
+    <div id="reveals"></div>
     <div class="grade" id="grade"></div>
     <button class="next-btn" id="nextBtn">次の局へ</button>
   </div>
 
   <div class="legend">
-    <b>危険度の読み方</b> ── 現物（リーチ者が捨てた牌・リーチ後に通った牌）は 0%。スジ・字牌・壁（ワンチャンス）で危険度が下がり、無スジの中張牌（4〜6）がもっとも危険です。判定後、各牌の下に危険度バーが表示されます。
+    <b>危険度の読み方</b> ── 現物（リーチ者が捨てた牌・リーチ後に場に通った牌）は 0%。スジ・字牌・壁（ワンチャンス）で危険度が下がり、無スジの中張牌（4〜6）がもっとも危険です。複数リーチ時は<b>全員に対する合算の放銃率</b>を表示します。判定後、各牌の下に危険度バーが表示されます。
   </div>
 </div>
 
 <script>
 "use strict";
-/* ===== 牌の定義: 0-8 萬 1-9, 9-17 筒, 18-26 索, 27-33 字(東南西北白發中) ===== */
+/* ================================================================
+   牌の定義: 0-8 萬1-9 / 9-17 筒1-9 / 18-26 索1-9 / 27-33 字(東南西北白發中)
+================================================================ */
 const HONOR_CHARS = ["東","南","西","北","白","發","中"];
-const SUIT_NAME = ["man","pin","sou"];
+const KANJI_NUM = ["一","二","三","四","五","六","七","八","九"];
 const SUIT_CHAR = ["萬","筒","索"];
+const SEATS = ["下家","対面","上家"];
+const SERIF = `'Hiragino Mincho ProN','Yu Mincho',serif`;
 
 function suitOf(t){ return t < 27 ? Math.floor(t/9) : 3; }
 function numOf(t){ return t < 27 ? (t%9)+1 : 0; }
@@ -231,33 +236,141 @@ function tileLabel(t){
   if(t>=27) return HONOR_CHARS[t-27];
   return numOf(t) + SUIT_CHAR[suitOf(t)];
 }
-function tileHTML(t, extraCls=""){
-  let cls, inner;
-  if(t>=27){
-    const c = t===32?"hatsu":t===33?"chun":t===31?"haku":"";
-    cls = "hon "+c;
-    inner = `<span class="suit">${HONOR_CHARS[t-27]}</span>`;
-  }else{
-    cls = SUIT_NAME[suitOf(t)];
-    inner = `<span class="num">${numOf(t)}</span><span class="suit">${SUIT_CHAR[suitOf(t)]}</span>`;
+
+/* ================================================================
+   牌面の SVG 描画（本物の牌の図柄）
+================================================================ */
+const RED="#b3382c", BLUE="#21558f", GREEN="#1e6b3c", INK="#2b2620";
+
+// 筒子の丸（外輪 + 内側の花芯）
+function pinCircle(cx,cy,r,c){
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${(r*0.42).toFixed(1)}"/>`
+       + `<circle cx="${cx}" cy="${cy}" r="${(r*0.4).toFixed(1)}" fill="${c}"/>`;
+}
+function pinFace(n){
+  if(n===1){ // 一筒は大きな多重円
+    return pinDeco(30,40);
   }
-  return `<div class="tile ${cls} ${extraCls}" data-tile="${t}">${inner}</div>`;
+  const P = {
+    2:[[30,21,9.5],[30,59,9.5]],
+    3:[[16,17,8],[30,40,8],[44,63,8]],
+    4:[[18,21,8],[42,21,8],[18,59,8],[42,59,8]],
+    5:[[17,19,7.5],[43,19,7.5],[30,40,7],[17,61,7.5],[43,61,7.5]],
+    6:[[18,17,7.5],[42,17,7.5],[18,40,7.5],[42,40,7.5],[18,63,7.5],[42,63,7.5]],
+    7:[[15,13,6.5],[30,19,6.5],[45,25,6.5],[18,48,6.8],[42,48,6.8],[18,66,6.8],[42,66,6.8]],
+    8:[[18,13,6.5],[42,13,6.5],[18,31,6.5],[42,31,6.5],[18,49,6.5],[42,49,6.5],[18,67,6.5],[42,67,6.5]],
+    9:[[15,15,6.3],[30,15,6.3],[45,15,6.3],[15,40,6.3],[30,40,6.3],[45,40,6.3],[15,65,6.3],[30,65,6.3],[45,65,6.3]],
+  }[n];
+  const cols=[RED,BLUE,GREEN];
+  return P.map((p,i)=>{
+    let c;
+    if(n===9) c = cols[Math.floor(i/3)];
+    else if(n===5) c = (i===2)?RED:BLUE;
+    else if(n===7) c = (i<3)?GREEN:BLUE;
+    else c = (i%2===0)?BLUE:RED;
+    return pinCircle(p[0],p[1],p[2],c);
+  }).join("");
+}
+function pinDeco(cx,cy){ // 一筒
+  return `<circle cx="${cx}" cy="${cy}" r="19" fill="none" stroke="${RED}" stroke-width="3.4"/>
+    <circle cx="${cx}" cy="${cy}" r="13" fill="none" stroke="${BLUE}" stroke-width="2.6" stroke-dasharray="3.4 2.6"/>
+    <circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${GREEN}" stroke-width="2.4"/>
+    <circle cx="${cx}" cy="${cy}" r="2.8" fill="${RED}"/>`;
 }
 
-/* ===== 局の生成 ===== */
-const SEATS = ["下家","対面","上家"];
-let G = null;           // 現在の局
+// 索子の竹
+function souStick(cx,top,h,c){
+  const w=7, x=cx-w/2, mid1=top+h*0.36, mid2=top+h*0.68;
+  return `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="2.6" fill="${c}"/>
+    <line x1="${x+1}" y1="${mid1}" x2="${x+w-1}" y2="${mid1}" stroke="#f7f2e2" stroke-width="1.6"/>
+    <line x1="${x+1}" y1="${mid2}" x2="${x+w-1}" y2="${mid2}" stroke="#f7f2e2" stroke-width="1.6"/>
+    <rect x="${x-0.8}" y="${top}" width="${w+1.6}" height="2.6" rx="1.3" fill="${c}"/>
+    <rect x="${x-0.8}" y="${top+h-2.6}" width="${w+1.6}" height="2.6" rx="1.3" fill="${c}"/>`;
+}
+function souBird(){ // 一索（鳥）
+  return `<g>
+    <path d="M25 58 L17 73" stroke="${GREEN}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M30 60 L30 75" stroke="${RED}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M35 58 L43 73" stroke="${GREEN}" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="30" cy="42" rx="11.5" ry="16.5" fill="${GREEN}" transform="rotate(-8 30 42)"/>
+    <path d="M21 38 q7 15 17 13" stroke="${RED}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="37" cy="20" r="7.5" fill="${GREEN}"/>
+    <path d="M44 17.5 l9 3 l-9 3.5 z" fill="${RED}"/>
+    <circle cx="38.5" cy="18.5" r="1.8" fill="#fff"/>
+    <circle cx="38.9" cy="18.5" r="0.9" fill="${INK}"/>
+    <path d="M33 9 q4 -5 8 -1" stroke="${RED}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+function souFace(n){
+  if(n===1) return souBird();
+  const L = {
+    2:[[30,10,26],[30,44,26]],
+    3:[[30,8,24],[18,46,24],[42,46,24]],
+    4:[[18,10,26],[42,10,26],[18,44,26],[42,44,26]],
+    5:[[17,9,24],[43,9,24],[30,28,24],[17,47,24],[43,47,24]],
+    6:[[14,10,26],[30,10,26],[46,10,26],[14,44,26],[30,44,26],[46,44,26]],
+    7:[[30,5,18],[14,28,22],[30,28,22],[46,28,22],[14,54,22],[30,54,22],[46,54,22]],
+    8:[[11,10,26],[24,10,26],[37,10,26],[50,10,26],[11,44,26],[24,44,26],[37,44,26],[50,44,26]],
+    9:[[14,6,20],[30,6,20],[46,6,20],[14,30,20],[30,30,20],[46,30,20],[14,54,20],[30,54,20],[46,54,20]],
+  }[n];
+  return L.map((p,i)=>{
+    let c = GREEN;
+    if(n===5 && i===2) c = RED;
+    if(n===7 && i===0) c = RED;
+    if(n===9 && (i===3||i===4||i===5)) c = RED;
+    return souStick(p[0],p[1],p[2],c);
+  }).join("");
+}
+
+// 萬子（漢数字 + 萬）
+function manFace(n){
+  return `<text x="30" y="33" text-anchor="middle" font-family=${JSON.stringify(SERIF)}
+      font-size="29" font-weight="700" fill="${INK}">${KANJI_NUM[n-1]}</text>
+    <text x="30" y="71" text-anchor="middle" font-family=${JSON.stringify(SERIF)}
+      font-size="28" font-weight="700" fill="${RED}">萬</text>`;
+}
+
+// 字牌
+function honorFace(t){
+  const i = t-27;
+  if(i===4){ // 白
+    return `<rect x="12" y="14" width="36" height="52" rx="3" fill="none" stroke="${BLUE}" stroke-width="3.2"/>
+            <rect x="18" y="20" width="24" height="40" rx="2" fill="none" stroke="${BLUE}" stroke-width="1.4" opacity=".55"/>`;
+  }
+  const c = i===5 ? GREEN : i===6 ? RED : INK;
+  return `<text x="30" y="55" text-anchor="middle" font-family=${JSON.stringify(SERIF)}
+      font-size="42" font-weight="700" fill="${c}">${HONOR_CHARS[i]}</text>`;
+}
+
+function tileFace(t){
+  if(t>=27) return honorFace(t);
+  const s = suitOf(t), n = numOf(t);
+  if(s===0) return manFace(n);
+  if(s===1) return pinFace(n);
+  return souFace(n);
+}
+function tileHTML(t, extraCls=""){
+  return `<div class="tile ${extraCls}" data-tile="${t}">
+    <svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tileLabel(t)}">${tileFace(t)}</svg>
+  </div>`;
+}
+
+/* ================================================================
+   局の生成（複数リーチ対応）
+================================================================ */
+let riichiCount = 1;
+let G = null;
 let stats = {safe:0, ron:0, streak:0};
+const RIVER_LEN = 12;
 
 function rnd(n){ return Math.floor(Math.random()*n); }
-function pickWeighted(items){ // [{v,w}]
+function pickWeighted(items){
   let total = items.reduce((s,i)=>s+i.w,0), r = Math.random()*total;
   for(const i of items){ if((r-=i.w)<0) return i.v; }
   return items[items.length-1].v;
 }
 
 function genWait(pool){
-  // 待ちの形を決める（リャンメン50% / カンチャン20% / シャンポン15% / タンキ10% / ペンチャン5%）
   for(let attempt=0; attempt<60; attempt++){
     const type = pickWeighted([
       {v:"両面",w:50},{v:"カンチャン",w:20},{v:"シャンポン",w:15},{v:"単騎",w:10},{v:"ペンチャン",w:5}
@@ -265,11 +378,11 @@ function genWait(pool){
     const s = rnd(3);
     let waits=[], holds=[];
     if(type==="両面"){
-      const a = 2 + rnd(6);                 // 23〜78
+      const a = 2 + rnd(6);
       holds = [tileId(s,a), tileId(s,a+1)];
       waits = [tileId(s,a-1), tileId(s,a+2)];
     }else if(type==="カンチャン"){
-      const a = 1 + rnd(7);                 // 1_3〜7_9
+      const a = 1 + rnd(7);
       holds = [tileId(s,a), tileId(s,a+2)];
       waits = [tileId(s,a+1)];
     }else if(type==="ペンチャン"){
@@ -278,12 +391,11 @@ function genWait(pool){
     }else if(type==="単騎"){
       const t = rnd(34);
       holds=[t]; waits=[t];
-    }else{ // シャンポン
+    }else{
       const t1 = rnd(34); let t2 = rnd(34);
       if(t2===t1) t2=(t2+7)%34;
       holds=[t1,t1,t2,t2]; waits=[t1,t2];
     }
-    // pool から手の内の牌を確保できるか
     const need = {};
     holds.forEach(t=>need[t]=(need[t]||0)+1);
     if(Object.entries(need).every(([t,c])=>pool[t]>=c)){
@@ -291,215 +403,237 @@ function genWait(pool){
       return {type, waits, holds};
     }
   }
-  // フォールバック: 単騎
   const t = pool.findIndex(c=>c>0);
   pool[t]--;
   return {type:"単騎", waits:[t], holds:[t]};
 }
 
-// 捨て牌らしさ（序盤は字牌・端牌から切られやすい）
-function earlyScore(t){
-  if(t>=27) return 0 + Math.random()*3;
-  const n = numOf(t);
-  const center = Math.min(n-1, 9-n);   // 0(端)〜4(5)
-  return center*2 + Math.random()*4;
-}
-
-function drawFrom(pool, exclude){
-  // exclude: Set of tile ids
-  const cand = [];
+// 序盤らしさ: 早い巡目ほど字牌・端牌が出やすい重み付き抽選
+function drawWeighted(pool, excl, turn){
+  const cand=[], weights=[];
   for(let t=0;t<34;t++){
-    if(pool[t]>0 && !exclude.has(t)) for(let k=0;k<pool[t];k++) cand.push(t);
+    if(pool[t]<=0 || excl.has(t)) continue;
+    let w = 1;
+    if(turn < 5){
+      const early = t>=27 ? 3 : ([1,9].includes(numOf(t)) ? 1.6 : [2,8].includes(numOf(t)) ? 0.5 : 0);
+      w += early * (5-turn) * 0.55;
+    }else if(t>=27){
+      w *= 0.55; // 中盤以降は字牌が出にくい
+    }
+    cand.push(t); weights.push(w*pool[t]);
   }
   if(!cand.length) return -1;
-  const t = cand[rnd(cand.length)];
-  pool[t]--;
-  return t;
+  let total = weights.reduce((a,b)=>a+b,0), r = Math.random()*total;
+  for(let i=0;i<cand.length;i++){
+    if((r-=weights[i])<0){ pool[cand[i]]--; return cand[i]; }
+  }
+  pool[cand[cand.length-1]]--;
+  return cand[cand.length-1];
 }
 
-function genRound(){
+function scheduleRiichi(n){
+  if(n===1) return [5+rnd(4)];           // 6〜9巡目
+  if(n===2) return [4+rnd(3), 7+rnd(3)]; // 5〜7 / 8〜10巡目
+  return [3+rnd(2), 6+rnd(2), 8+rnd(2)]; // 4〜5 / 7〜8 / 9〜10巡目
+}
+
+function genRoundOnce(n){
   const pool = new Array(34).fill(4);
-  const riichiSeat = rnd(3);
-  const wait = genWait(pool);
-  const waitSet = new Set(wait.waits);
-  const riichiIdx = 5 + rnd(4);   // 0-based: 6〜9巡目にリーチ
-  const RIVER_LEN = 12;
 
-  // リーチ者の河（フリテン回避: 待ち牌は捨てない）
-  const riichiRiver = [];
-  for(let i=0;i<RIVER_LEN;i++){
-    riichiRiver.push(drawFrom(pool, waitSet));
-  }
-  // 序盤らしい並びに（リーチ宣言以降はランダムのまま）
-  const pre = riichiRiver.slice(0, riichiIdx+1).sort((a,b)=>earlyScore(a)-earlyScore(b));
-  riichiRiver.splice(0, riichiIdx+1, ...pre);
+  // リーチ者の席を選ぶ
+  const seats=[0,1,2];
+  for(let i=seats.length-1;i>0;i--){ const j=rnd(i+1); [seats[i],seats[j]]=[seats[j],seats[i]]; }
+  const riichiSeats = seats.slice(0,n).sort((a,b)=>a-b);
+  const idxs = scheduleRiichi(n);
 
-  // 他家2人の河（リーチ後の捨て牌は通った牌＝待ち牌を含まない）
-  const others = [[],[]];
-  for(const rv of others){
-    for(let i=0;i<RIVER_LEN;i++){
-      const ex = (i>riichiIdx) ? waitSet : new Set();
-      rv.push(drawFrom(pool, ex));
+  const players = riichiSeats.map((seat,i)=>({
+    seat, idx: idxs[i], wait: genWait(pool), waitSet:null
+  }));
+  players.forEach(p=>p.waitSet = new Set(p.wait.waits));
+  const bySeat = {}; players.forEach(p=>bySeat[p.seat]=p);
+
+  // 12巡を席順にシミュレート
+  const rivers = [[],[],[]];
+  for(let k=0;k<RIVER_LEN;k++){
+    for(let seat=0;seat<3;seat++){
+      const excl = new Set();
+      const me = bySeat[seat];
+      if(me) me.wait.waits.forEach(t=>excl.add(t)); // 自分の待ちは河に出ない(フリテン)
+      for(const p of players){
+        if(p.seat!==seat && p.idx < k) p.wait.waits.forEach(t=>excl.add(t)); // 宣言後は通った牌のみ
+      }
+      let t = drawWeighted(pool, excl, k);
+      if(t<0) t = drawWeighted(pool, new Set(), k);
+      rivers[seat].push(t);
     }
-    const p = rv.slice(0, riichiIdx+1).sort((a,b)=>earlyScore(a)-earlyScore(b));
-    rv.splice(0, riichiIdx+1, ...p);
   }
 
-  // 自分の手牌14枚（現物を最低1枚保証）
+  // 自分の手牌14枚（全員に通る現物を最低1枚保証できれば注入）
+  const genbSets = players.map(p=>{
+    const s = new Set(rivers[p.seat]);
+    for(let seat=0;seat<3;seat++){
+      rivers[seat].forEach((t,i)=>{ if(i>p.idx) s.add(t); });
+    }
+    return s;
+  });
   const hand = [];
-  const genbutsuCand = riichiRiver.filter(t=>pool[t]>0);
-  if(genbutsuCand.length){
-    const g = genbutsuCand[rnd(genbutsuCand.length)];
-    pool[g]--; hand.push(g);
+  const safeCand = [];
+  for(let t=0;t<34;t++){
+    if(pool[t]>0 && genbSets.every(s=>s.has(t))) safeCand.push(t);
+  }
+  let injected = false;
+  if(safeCand.length){
+    const g = safeCand[rnd(safeCand.length)];
+    pool[g]--; hand.push(g); injected = true;
   }
   while(hand.length<14){
-    const t = drawFrom(pool, new Set());
+    const t = drawWeighted(pool, new Set(), 12);
     if(t<0) break;
     hand.push(t);
   }
   hand.sort((a,b)=>a-b);
 
-  // 河の配置（席順に格納: index 0=下家,1=対面,2=上家）
-  const rivers = [null,null,null];
-  rivers[riichiSeat] = riichiRiver;
-  let oi=0;
-  for(let s=0;s<3;s++) if(s!==riichiSeat) rivers[s]=others[oi++];
-
-  return {pool, riichiSeat, wait, waitSet, riichiIdx, rivers, hand};
+  return {pool, players, rivers, hand, injected};
 }
 
-/* ===== 危険度計算 ===== */
+function genRound(n){
+  for(let i=0;i<8;i++){
+    const g = genRoundOnce(n);
+    if(g.injected && g.hand.length===14) return g;
+  }
+  return genRoundOnce(n);
+}
+
+/* ================================================================
+   危険度計算
+================================================================ */
 function buildVisibility(g){
-  // プレイヤーから見える枚数（全員の河 + 自分の手牌）
   const vis = new Array(34).fill(0);
   g.rivers.flat().forEach(t=>vis[t]++);
   g.hand.forEach(t=>vis[t]++);
   return vis;
 }
-function genbutsuSet(g){
-  // 現物: リーチ者の河すべて + リーチ後に他家が捨てて通った牌
-  const s = new Set(g.rivers[g.riichiSeat]);
+function genbutsuSet(g, p){
+  const s = new Set(g.rivers[p.seat]);
   for(let seat=0;seat<3;seat++){
-    if(seat===g.riichiSeat) continue;
-    g.rivers[seat].forEach((t,i)=>{ if(i>g.riichiIdx) s.add(t); });
+    g.rivers[seat].forEach((t,i)=>{ if(i>p.idx) s.add(t); });
   }
   return s;
 }
 
-function dangerOf(t, g, vis, genb){
-  if(genb.has(t)) return {pct:0, tags:["現物"], score:0};
-  const unseen = x => Math.max(0, 4 - vis[x]); // 自分視点で見えていない枚数
+// 1人のリーチ者に対する危険度
+function dangerVs(t, g, vis, genb){
+  if(genb.has(t)) return {pct:0, tags:["現物"]};
+  const unseen = x => Math.max(0, 4 - vis[x]);
 
   if(t>=27){
-    const r = unseen(t) ; // 手牌に含む分は vis 済み
-    const tags = [`字牌・場に${vis[t]- g.hand.filter(h=>h===t).length}枚見え`];
-    if(r===0) return {pct:0, tags:["字牌・残り0枚で安全"], score:0};
-    const pct = [0,3,6,10][Math.min(r,3)];
-    return {pct, tags, score:pct};
+    const r = unseen(t);
+    if(r===0) return {pct:0, tags:["字牌・残り0枚"]};
+    return {pct:[0,3,6,10][Math.min(r,3)], tags:[`字牌・残り${r}枚`]};
   }
 
   const s = suitOf(t), n = numOf(t);
   const inSuit = m => (m>=1 && m<=9);
   const live = m => inSuit(m) ? unseen(tileId(s,m)) : 0;
-  const kabeF = u => u<=0 ? 0 : (u===1 ? 0.35 : 1); // 壁係数（ノーチャンス/ワンチャンス）
+  const kabeF = u => u<=0 ? 0 : (u===1 ? 0.35 : 1);
   const isGen = m => inSuit(m) && genb.has(tileId(s,m));
 
   let score = 0;
   const tags = [];
-  let ryanmenAlive = 0, ryanmenBlockedBySuji = 0, oneChance = false;
+  let ryanmenAlive=0, sujiBlocked=0, oneChance=false;
 
-  // 下からの両面（n+1, n+2 を持ち n / n+3 待ち）
   if(inSuit(n+2)){
-    if(isGen(n+3)){ ryanmenBlockedBySuji++; }
+    if(isGen(n+3)) sujiBlocked++;
     else{
-      const f = kabeF(live(n+1)) * kabeF(live(n+2));
-      if(f>0 && f<1) oneChance = true;
+      const f = kabeF(live(n+1))*kabeF(live(n+2));
+      if(f>0&&f<1) oneChance=true;
       if(f>0) ryanmenAlive++;
-      score += 5.2 * f;
+      score += 5.2*f;
     }
   }
-  // 上からの両面（n-2, n-1 を持ち n-3 / n 待ち）
   if(inSuit(n-2)){
-    if(isGen(n-3)){ ryanmenBlockedBySuji++; }
+    if(isGen(n-3)) sujiBlocked++;
     else{
-      const f = kabeF(live(n-1)) * kabeF(live(n-2));
-      if(f>0 && f<1) oneChance = true;
+      const f = kabeF(live(n-1))*kabeF(live(n-2));
+      if(f>0&&f<1) oneChance=true;
       if(f>0) ryanmenAlive++;
-      score += 5.2 * f;
+      score += 5.2*f;
     }
   }
-  // カンチャン
-  if(inSuit(n-1) && inSuit(n+1)){
-    score += 1.6 * kabeF(live(n-1)) * kabeF(live(n+1));
-  }
-  // ペンチャン（3 と 7 のみ）
-  if(n===3) score += 1.2 * kabeF(live(1)) * kabeF(live(2));
-  if(n===7) score += 1.2 * kabeF(live(8)) * kabeF(live(9));
-  // 単騎・シャンポン
-  score += 0.8 * unseen(t);
+  if(inSuit(n-1)&&inSuit(n+1)) score += 1.6*kabeF(live(n-1))*kabeF(live(n+1));
+  if(n===3) score += 1.2*kabeF(live(1))*kabeF(live(2));
+  if(n===7) score += 1.2*kabeF(live(8))*kabeF(live(9));
+  score += 0.8*unseen(t);
 
-  // タグ生成
-  const possibleRyanmen = (inSuit(n+2)?1:0) + (inSuit(n-2)?1:0);
+  const possibleRyanmen = (inSuit(n+2)?1:0)+(inSuit(n-2)?1:0);
   if(ryanmenAlive===0 && possibleRyanmen>0){
-    if(ryanmenBlockedBySuji===possibleRyanmen) tags.push(n>=4&&n<=6?"中スジ":"スジ");
-    else tags.push("両面では当たらない形");
-  }else if(ryanmenBlockedBySuji>0){
-    tags.push("片スジ");
-  }else{
-    tags.push("無スジ");
-  }
+    if(sujiBlocked===possibleRyanmen) tags.push(n>=4&&n<=6?"中スジ":"スジ");
+    else tags.push("両面では当たらない");
+  }else if(sujiBlocked>0) tags.push("片スジ");
+  else tags.push("無スジ");
   if(oneChance) tags.push("ワンチャンス");
   if([1,9].includes(n)) tags.push("端牌");
-  else if([2,8].includes(n)) tags.push("2・8");
 
-  const pct = Math.min(28, Math.round(score * 1.15));
-  return {pct: Math.max(pct, score>0?1:0), tags, score};
+  const pct = Math.min(28, Math.round(score*1.15));
+  return {pct: Math.max(pct, score>0?1:0), tags};
 }
 
-/* ===== 描画 ===== */
+// 全リーチ者に対する合算危険度
+function dangerOf(t, g, vis, genbList){
+  const per = genbList.map(gs => dangerVs(t, g, vis, gs));
+  let pass = 1;
+  per.forEach(d => pass *= (1 - d.pct/100));
+  const pct = Math.round((1-pass)*100);
+  return {pct, per};
+}
+
+/* ================================================================
+   描画・進行
+================================================================ */
 const $rivers = document.getElementById("rivers");
 const $hand = document.getElementById("hand");
 const $result = document.getElementById("result");
 const $verdict = document.getElementById("verdict");
 const $verdictSub = document.getElementById("verdictSub");
-const $waitTiles = document.getElementById("waitTiles");
-const $waitType = document.getElementById("waitType");
+const $reveals = document.getElementById("reveals");
 const $grade = document.getElementById("grade");
 const $streak = document.getElementById("streak");
 const $record = document.getElementById("record");
-const $riichiWho = document.getElementById("riichiWho");
+const $situation = document.getElementById("situation");
 
-let dangers = [];   // 手牌14枚分の評価
+let dangers = [];
+let genbList = [];
 let resolved = false;
 
 function renderRound(){
-  G = genRound();
+  G = genRound(riichiCount);
   resolved = false;
   const vis = buildVisibility(G);
-  const genb = genbutsuSet(G);
-  dangers = G.hand.map(t=>dangerOf(t,G,vis,genb));
+  genbList = G.players.map(p=>genbutsuSet(G,p));
+  dangers = G.hand.map(t=>dangerOf(t,G,vis,genbList));
 
-  $riichiWho.textContent = SEATS[G.riichiSeat];
+  const names = G.players.map(p=>`<b>${SEATS[p.seat]}</b>`).join("・");
+  $situation.innerHTML =
+    `四人麻雀・<b>13巡目</b>・あなたのツモ番 ── ${names}がリーチ。<b>いちばん安全だと思う牌</b>をタップして切ってください。`;
 
-  // 河
-  $rivers.innerHTML = G.rivers.map((rv,seat)=>{
-    const isR = seat===G.riichiSeat;
-    const tiles = rv.map((t,i)=>{
-      let cls = "";
-      if(isR && i===G.riichiIdx) cls="sideways";
-      if(!isR && i>G.riichiIdx) cls="passed";
+  $rivers.innerHTML = [0,1,2].map(seat=>{
+    const p = G.players.find(x=>x.seat===seat);
+    const tiles = G.rivers[seat].map((t,i)=>{
+      let cls="";
+      if(p && i===p.idx) cls="sideways";
+      else if(G.players.some(q=>q.seat!==seat && i>q.idx))
+        cls = G.players.every(q=>q.seat===seat || i>q.idx) ? "passed" : "";
       return tileHTML(t,cls);
     }).join("");
-    return `<div class="river-panel ${isR?"riichi":""}">
+    return `<div class="river-panel ${p?"riichi":""}">
       <div class="river-head">
         <span class="seat">${SEATS[seat]}</span>
-        ${isR?'<span class="riichi-badge">リーチ</span><span class="tenbo" title="千点棒"></span>':""}
+        ${p?'<span class="riichi-badge">リーチ</span><span class="tenbo"></span>':""}
       </div>
       <div class="river">${tiles}</div>
     </div>`;
   }).join("");
 
-  // 手牌
   $hand.innerHTML = G.hand.map((t,i)=>`
     <div class="hand-slot">
       ${tileHTML(t)}
@@ -520,61 +654,72 @@ function renderRound(){
 function dangerColor(p){
   if(p===0) return "var(--safe)";
   if(p<=5) return "#7cc98f";
-  if(p<=10) return "var(--warn)";
-  if(p<=16) return "#e0703a";
+  if(p<=12) return "var(--warn)";
+  if(p<=20) return "#e0703a";
   return "var(--danger)";
 }
 
-function choose(idx, el){
+function choose(idx){
   if(resolved) return;
   resolved = true;
 
   const tile = G.hand[idx];
   const d = dangers[idx];
-  const isRon = G.waitSet.has(tile);
   const minPct = Math.min(...dangers.map(x=>x.pct));
   const isBest = d.pct===minPct;
 
-  // 牌の状態
-  $hand.querySelectorAll(".tile").forEach((t,i)=>{
-    t.classList.add("locked");
-    if(i===idx) t.classList.add("picked", isRon?"hit":"x");
-    else t.classList.add("dimmed");
-    if(dangers[i].pct===minPct && i!==idx) t.classList.add("was-best");
+  // 放銃判定（複数該当時は席順で先の人がロン＝頭ハネ）
+  const ronner = G.players.find(p=>p.waitSet.has(tile)) || null;
+  const isRon = !!ronner;
+
+  $hand.querySelectorAll(".tile").forEach((el,i)=>{
+    el.classList.add("locked");
+    if(i===idx){ el.classList.add("picked"); if(isRon) el.classList.add("hit"); }
+    else el.classList.add("dimmed");
+    if(dangers[i].pct===minPct && i!==idx) el.classList.add("was-best");
   });
 
-  // 危険度バー
   dangers.forEach((dg,i)=>{
     const m = document.getElementById("m"+i);
     m.classList.add("show");
     const f = document.getElementById("f"+i);
     f.style.background = dangerColor(dg.pct);
     document.getElementById("p"+i).textContent = dg.pct+"%";
-    requestAnimationFrame(()=>{ f.style.width = Math.min(100, dg.pct*3.6)+"%"; });
+    requestAnimationFrame(()=>{ f.style.width = Math.min(100, dg.pct*2.6)+"%"; });
   });
 
-  // 成績
   if(isRon){ stats.ron++; stats.streak=0; }
   else{ stats.safe++; stats.streak++; }
   $streak.textContent = stats.streak;
   $record.textContent = `回避 ${stats.safe} ・ 放銃 ${stats.ron}`;
 
-  // 結果パネル
   const score = [3900,5200,8000,8000,12000][rnd(5)];
   $verdict.className = "verdict " + (isRon?"ron":"safe");
-  $verdict.textContent = isRon ? `ロン！ ${score.toLocaleString()}点` : "通った！";
-  const tagHTML = d.tags.map(t=>`<span class="tag">${t}</span>`).join("");
-  $verdictSub.innerHTML =
-    `あなたの選択: <b>${tileLabel(tile)}</b>（危険度 ${d.pct}%） ${tagHTML}`;
+  $verdict.textContent = isRon
+    ? `ロン！ ${SEATS[ronner.seat]}に${score.toLocaleString()}点`
+    : "通った！";
 
-  $waitTiles.innerHTML = [...new Set(G.wait.waits)].map(t=>tileHTML(t)).join("");
-  $waitType.textContent = G.wait.type + "待ち";
+  // 選択牌の内訳（リーチ者ごと）
+  const breakdown = G.players.map((p,i)=>{
+    const pv = d.per[i];
+    return `<span class="tag">${SEATS[p.seat]}: ${pv.tags[0]} ${pv.pct}%</span>`;
+  }).join("");
+  $verdictSub.innerHTML =
+    `あなたの選択: <b>${tileLabel(tile)}</b>（合算危険度 ${d.pct}%）<br>${breakdown}`;
+
+  // 待ちの公開
+  $reveals.innerHTML = G.players.map(p=>`
+    <div class="reveal-block">
+      <span class="lab">${SEATS[p.seat]}の待ち</span>
+      <span class="tiles">${[...new Set(p.wait.waits)].map(t=>tileHTML(t)).join("")}</span>
+      <span class="wait-type">${p.wait.type}待ち</span>
+    </div>`).join("");
 
   let g;
   if(isRon){
     g = isBest
       ? `選択は理論上ベスト（最小危険度）でしたが、今回は不運にも待ちに刺さりました。<b>確率的には正しい押し引き</b>です。`
-      : `より安全な牌（危険度 ${minPct}%・緑枠の牌）がありました。現物・スジ・字牌から順に探す癖をつけましょう。`;
+      : `より安全な牌（危険度 ${minPct}%・緑枠の牌）がありました。${riichiCount>1?"複数リーチでは<b>全員に通る現物</b>が最優先です。":"現物・スジ・字牌から順に探す癖をつけましょう。"}`;
   }else{
     g = isBest
       ? `<b>お見事！</b> 14枚の中で最も危険度の低い牌を選べました。`
@@ -587,6 +732,15 @@ function choose(idx, el){
 }
 
 document.getElementById("nextBtn").addEventListener("click", renderRound);
+document.getElementById("modeSeg").addEventListener("click", e=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  riichiCount = +btn.dataset.n;
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on", b===btn));
+  stats.streak = 0;
+  $streak.textContent = 0;
+  renderRound();
+});
 renderRound();
 </script>
 </body>
